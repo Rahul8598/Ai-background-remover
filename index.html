@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Background Remover Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass-morphism {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .checkerboard {
+            background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+                              linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+                              linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+                              linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 3s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
+
+    <header class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
+        <div class="flex items-center gap-2">
+            <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <i class="fas fa-magic text-white"></i>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight">AI<span class="text-indigo-400">Remove</span></h1>
+        </div>
+        <div class="text-xs font-mono text-indigo-400 border border-indigo-400/30 px-3 py-1 rounded-full bg-indigo-400/10">
+            PRO AI ENGINE
+        </div>
+    </header>
+
+    <main class="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+        <div class="glass-morphism rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden">
+            
+            <!-- Upload Section -->
+            <div id="upload-zone" class="flex flex-col items-center justify-center py-16 border-2 border-dashed border-slate-700 rounded-2xl hover:border-indigo-500 transition-all cursor-pointer group bg-slate-900/40">
+                <input type="file" id="file-input" class="hidden" accept="image/*">
+                <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-file-image text-3xl text-slate-400 group-hover:text-indigo-400"></i>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">Upload Image</h2>
+                <p class="text-slate-400 text-center max-w-xs mb-8">
+                    Select a photo to remove the background automatically with AI.
+                </p>
+                <button class="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold transition-all shadow-lg shadow-indigo-600/20 active:scale-95">
+                    Choose File
+                </button>
+            </div>
+
+            <!-- Loading Section -->
+            <div id="loading-zone" class="hidden flex flex-col items-center justify-center py-20">
+                <div class="relative w-24 h-24 mb-8">
+                    <div class="absolute inset-0 border-4 border-indigo-500/20 rounded-full"></div>
+                    <div class="absolute inset-0 border-4 border-t-indigo-500 rounded-full animate-spin"></div>
+                    <i class="fas fa-wand-magic-sparkles absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl text-indigo-400 animate-pulse"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2" id="status-text">Processing Image...</h3>
+                <p class="text-slate-500 text-sm">Our AI is isolating the subject. Hang tight.</p>
+            </div>
+
+            <!-- Result Section -->
+            <div id="result-zone" class="hidden space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Original</label>
+                        <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 aspect-square flex items-center justify-center">
+                            <img id="original-preview" class="max-w-full max-h-full object-contain" src="">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Transparent Result</label>
+                        <div class="rounded-2xl overflow-hidden border border-slate-800 checkerboard aspect-square flex items-center justify-center">
+                            <img id="result-preview" class="max-w-full max-h-full object-contain" src="">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="download-btn" class="flex-1 sm:flex-none px-10 py-4 bg-green-600 hover:bg-green-500 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all shadow-lg shadow-green-600/20 active:scale-95">
+                        <i class="fas fa-download"></i> Download PNG
+                    </button>
+                    <button id="reset-btn" class="flex-1 sm:flex-none px-10 py-4 bg-slate-800 hover:bg-slate-700 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all active:scale-95">
+                        <i class="fas fa-redo"></i> Upload New
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 bg-slate-900/50 rounded-2xl border border-slate-800 flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold">Fast Processing</p>
+                    <p class="text-xs text-slate-500">AI-powered extraction</p>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-900/50 rounded-2xl border border-slate-800 flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold">HD Quality</p>
+                    <p class="text-xs text-slate-500">Clean edges & detail</p>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-900/50 rounded-2xl border border-slate-800 flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-400">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold">Secure</p>
+                    <p class="text-xs text-slate-500">Encrypted processing</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const apiKey = ""; // Environment handles this
+        const uploadZone = document.getElementById('upload-zone');
+        const loadingZone = document.getElementById('loading-zone');
+        const resultZone = document.getElementById('result-zone');
+        const fileInput = document.getElementById('file-input');
+        const originalPreview = document.getElementById('original-preview');
+        const resultPreview = document.getElementById('result-preview');
+        const downloadBtn = document.getElementById('download-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const statusText = document.getElementById('status-text');
+
+        let currentResultBase64 = null;
+        let originalFileName = "image.png";
+
+        // UI Helpers
+        const showUpload = () => {
+            uploadZone.classList.remove('hidden');
+            loadingZone.classList.add('hidden');
+            resultZone.classList.add('hidden');
+        };
+
+        const showLoading = (text = "Processing Image...") => {
+            uploadZone.classList.add('hidden');
+            loadingZone.classList.remove('hidden');
+            resultZone.classList.add('hidden');
+            statusText.innerText = text;
+        };
+
+        const showResult = () => {
+            uploadZone.classList.add('hidden');
+            loadingZone.classList.add('hidden');
+            resultZone.classList.remove('hidden');
+        };
+
+        // File Selection
+        uploadZone.onclick = () => fileInput.click();
+        
+        fileInput.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            originalFileName = file.name.split('.')[0] + "_no_bg.png";
+            
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                const base64Data = event.target.result.split(',')[1];
+                originalPreview.src = event.target.result;
+                processImage(base64Data, file.type);
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // API Call with Exponential Backoff
+        async function fetchWithRetry(url, options, retries = 5, backoff = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, backoff));
+                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
+                }
+                throw error;
+            }
+        }
+
+        async function processImage(base64Image, mimeType) {
+            showLoading("Isolating Subject...");
+            
+            const prompt = "Remove the background from this image. Return only the primary subject on a clean, 100% transparent background. Ensure edges are smooth and professional quality.";
+            
+            const payload = {
+                contents: [{
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: mimeType, data: base64Image } }
+                    ]
+                }],
+                generationConfig: {
+                    responseModalities: ['TEXT', 'IMAGE']
+                }
+            };
+
+            try {
+                const result = await fetchWithRetry(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                const resultBase64 = result.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                
+                if (resultBase64) {
+                    currentResultBase64 = resultBase64;
+                    resultPreview.src = `data:image/png;base64,${resultBase64}`;
+                    showResult();
+                } else {
+                    throw new Error("No image returned from AI");
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Failed to process image. Please check your connection and try again.");
+                showUpload();
+            }
+        }
+
+        // Actions
+        downloadBtn.onclick = () => {
+            if (!currentResultBase64) return;
+            const link = document.createElement('a');
+            link.href = `data:image/png;base64,${currentResultBase64}`;
+            link.download = originalFileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        resetBtn.onclick = () => {
+            fileInput.value = "";
+            showUpload();
+        };
+
+        // Drag and Drop
+        uploadZone.ondragover = (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+        };
+        uploadZone.ondragleave = () => {
+            uploadZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+        };
+        uploadZone.ondrop = (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                fileInput.files = dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        };
+    </script>
+</body>
+</html>
+
